@@ -73,7 +73,7 @@ The Android and desktop apps are not separate copies of the frontend. Code that 
    ```powershell
    npx supabase login
    npx supabase link --project-ref <your-project-ref>
-   npx supabase db push
+   npx supabase db push --remote
    npx supabase functions deploy
    ```
 

@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">QuickDrop</string>
+    <string name="title_activity_main">QuickDrop</string>
+    <string name="package_name">com.quickdrop.app</string>
+    <string name="custom_url_scheme">com.quickdrop.app</string>
+    <string name="share_label">Save to QuickDrop</string>
+    <string name="notification_listener_label">QuickDrop WhatsApp preview sync</string>
+</resources>

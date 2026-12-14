@@ -2,7 +2,7 @@
   "name": "quickdrop",
   "private": true,
   "version": "0.1.0",
-  "description": "QuickDrop — your personal information bridge across devices.",
+  "description": "QuickDrop \u2014 your personal information bridge across devices.",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -19,7 +19,8 @@
     "android:apk": "npm run cap:sync && cd android && gradlew assembleDebug",
     "tauri": "tauri",
     "desktop:dev": "tauri dev",
-    "desktop:build": "tauri build"
+    "desktop:build": "tauri build",
+    "test:integration": "vitest run --config vitest.integration.config.ts"
   },
   "dependencies": {
     "@capacitor-mlkit/barcode-scanning": "8.2.2",

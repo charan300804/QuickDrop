@@ -82,7 +82,7 @@ The Android and desktop apps are not separate copies of the frontend. Code that 
 3. **Auth → URL Configuration:**
    - Site URL: your PWA URL (for example `https://quickdrop.pages.dev`).
    - Redirect URLs: add `https://<your-pwa>/**`, `http://localhost:5173/**` and `http://localhost:4173/**`.
-   - Email confirmation stays **on** (the default). Verification and password-reset emails link to the PWA. The native apps use `VITE_PUBLIC_APP_URL` for those links.
+   - Email confirmation is **off** for this personal setup (Authentication → Sign In / Providers → Email → "Confirm email"). Turn it back on if you ever open sign-up to others. When it is on, verification and password-reset emails link to the PWA; the native apps use `VITE_PUBLIC_APP_URL` for those links.
 4. Copy `.env.example` to `.env.local` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (Project Settings → API). These two values are public by design.
 
 If the app starts without these variables, it shows a **Setup required** screen instead of failing silently.

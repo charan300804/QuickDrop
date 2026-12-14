@@ -1,0 +1,25 @@
+node_modules/
+dist/
+dev-dist/
+coverage/
+playwright-report/
+test-results/
+.env
+.env.local
+.env.*.local
+*.log
+.DS_Store
+# Android build output
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+android/app/release/
+android/*.keystore
+android/keystore.properties
+# Tauri
+src-tauri/target/
+src-tauri/gen/schemas/
+# Supabase local
+supabase/.temp/
+supabase/.branches/

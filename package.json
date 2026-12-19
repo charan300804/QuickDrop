@@ -2,7 +2,7 @@
   "name": "quickdrop",
   "private": true,
   "version": "0.1.0",
-  "description": "QuickDrop \u2014 your personal information bridge across devices.",
+  "description": "QuickDrop — your personal information bridge across devices.",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -59,6 +59,7 @@
   },
   "devDependencies": {
     "@capacitor/cli": "8.7.1",
+    "@electric-sql/pglite": "0.6.3",
     "@playwright/test": "1.66.0",
     "@tailwindcss/vite": "4.3.5",
     "@tauri-apps/cli": "2.13.1",

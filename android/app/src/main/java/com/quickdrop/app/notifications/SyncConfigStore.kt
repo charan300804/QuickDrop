@@ -9,6 +9,8 @@ data class SyncRule(val id: String, val label: String, val mode: String, val ena
 data class SyncConfig(
     val enabled: Boolean,
     val paused: Boolean,
+    /** "all" (every chat unless excluded) or "selected" (only include rules). */
+    val captureMode: String,
     val rules: List<SyncRule>,
     val supabaseUrl: String,
     val anonKey: String,
@@ -36,16 +38,30 @@ object SyncConfigStore {
             SyncConfig(
                 enabled = o.optBoolean("enabled", false),
                 paused = o.optBoolean("paused", false),
+                captureMode = if (o.optString("captureMode", "all") == "selected") "selected" else "all",
                 rules = rules,
                 supabaseUrl = o.optString("supabaseUrl", ""),
                 anonKey = o.optString("anonKey", ""),
                 userId = o.optString("userId", ""),
-                deviceId = if (o.isNull("deviceId")) null else o.optString("deviceId", null),
+                deviceId = if (o.isNull("deviceId")) null else o.optString("deviceId").ifEmpty { null },
             )
         } catch (e: Exception) {
             null
         }
     }
+
+    /**
+     * Long-lived device sync token issued by the device-sync-token Edge Function. Lets the
+     * listener upload previews and handle replies while QuickDrop itself is closed.
+     */
+    fun saveDeviceToken(context: Context, token: String?) {
+        val e = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        if (token == null) e.remove("deviceToken") else e.putString("deviceToken", token)
+        e.apply()
+    }
+
+    fun deviceToken(context: Context): String? =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("deviceToken", null)
 
     fun clear(context: Context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()

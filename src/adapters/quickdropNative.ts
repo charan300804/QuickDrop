@@ -27,6 +27,8 @@ export interface NativeWhatsAppEvent {
   ruleId: string | null;
   receivedAt: number;
   capturedAt: number;
+  /** The notification carried WhatsApp's Reply action. */
+  canReply?: boolean;
 }
 
 export interface ObservedConversation {
@@ -45,6 +47,7 @@ export interface NativeWhatsAppRule {
 export interface WhatsAppNativeConfig {
   enabled: boolean;
   paused: boolean;
+  captureMode: 'all' | 'selected';
   rules: NativeWhatsAppRule[];
   /** Upload configuration for the WorkManager background sync. */
   supabaseUrl: string;
@@ -65,6 +68,15 @@ export interface QuickDropNativePlugin {
   configureWhatsAppSync(config: WhatsAppNativeConfig): Promise<void>;
   /** Pass the current access token so WorkManager can upload while the UI is closed. */
   setAccessToken(options: { accessToken: string | null; expiresAt: number | null }): Promise<void>;
+  /** Long-lived device token that lets the phone sync and reply while QuickDrop is closed. */
+  setDeviceSyncToken(options: { token: string | null }): Promise<void>;
+  hasDeviceSyncToken(): Promise<{ present: boolean; pushAvailable: boolean }>;
+  /** Upload captured previews and claim queued replies now. */
+  flushWhatsAppQueue(): Promise<void>;
+  /** Chats this phone can reply to right now. */
+  getReplyableConversations(): Promise<{ labels: string[] }>;
+  /** Reply through WhatsApp's own notification Reply action. WhatsApp sends it. */
+  sendWhatsAppReply(options: { label: string; text: string }): Promise<{ ok: boolean; error: string | null }>;
   getPendingWhatsAppEvents(): Promise<{ events: NativeWhatsAppEvent[] }>;
   ackWhatsAppEvents(options: { keys: string[] }): Promise<void>;
   getObservedConversations(): Promise<{ conversations: ObservedConversation[] }>;

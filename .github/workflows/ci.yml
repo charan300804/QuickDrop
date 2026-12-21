@@ -86,3 +86,5 @@ jobs:
           deno-version: v2.x
       - run: deno check */index.ts
         working-directory: supabase/functions
+      - run: deno test --allow-env _shared/
+        working-directory: supabase/functions

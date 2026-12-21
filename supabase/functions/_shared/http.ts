@@ -3,7 +3,7 @@ import { createClient, type SupabaseClient, type User } from 'npm:@supabase/supa
 
 export const corsHeaders: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-quickdrop-device-token',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
@@ -105,6 +105,8 @@ export function mapDbError(message: string | undefined): HttpError {
     ['QD_ALREADY_COMPLETED', 409, 'This upload has already completed.'],
     ['QD_OBJECT_MISSING', 409, 'The uploaded object was not found in storage.'],
     ['QD_NOT_FOUND', 404, 'Not found.'],
+    ['QD_BAD_EVENTS', 400, 'events must be an array.'],
+    ['QD_TOO_MANY_EVENTS', 413, 'Send at most 200 events per request.'],
   ];
   for (const [code, status, text] of table) if (m.includes(code)) return new HttpError(status, code, text);
   return new HttpError(500, 'DB_ERROR', m || 'Database error');

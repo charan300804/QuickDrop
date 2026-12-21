@@ -5,7 +5,7 @@ import { qk } from '@/services/queryClient';
 import { useSessionStore } from '@/services/session';
 import { fetchSnapshots, fetchStorageSettings, fetchUsage } from '@/services/storage';
 import { fetchTransfers } from '@/services/transfers';
-import { fetchEvents, fetchRules } from '@/services/whatsapp';
+import { fetchConversations, fetchEvents, fetchReplies, fetchRules } from '@/services/whatsapp';
 
 function useEnabled() {
   return !!useSessionStore((s) => s.session);
@@ -20,4 +20,6 @@ export const useSnapshots = () => useQuery({ queryKey: qk.snapshots, queryFn: ()
 export const usePreferences = () => useQuery({ queryKey: qk.prefs, queryFn: fetchPreferences, enabled: useEnabled() });
 export const useWaRules = () => useQuery({ queryKey: qk.waRules, queryFn: fetchRules, enabled: useEnabled() });
 export const useWaEvents = () => useQuery({ queryKey: qk.waEvents, queryFn: () => fetchEvents(), enabled: useEnabled() });
+export const useWaConversations = () => useQuery({ queryKey: qk.waConversations, queryFn: fetchConversations, enabled: useEnabled() });
+export const useWaReplies = () => useQuery({ queryKey: qk.waReplies, queryFn: () => fetchReplies(), enabled: useEnabled() });
 export const useTemplates = () => useQuery({ queryKey: qk.templates, queryFn: fetchTemplates, enabled: useEnabled() });

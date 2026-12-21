@@ -25,12 +25,27 @@ data class RawNotification(
     val messages: List<RawMessage>,
 )
 
-data class RawMessage(val sender: String?, val senderKey: String?, val text: String?, val timestamp: Long)
+/** [fromSelf]: a MessagingStyle message written by the phone's owner (for example a reply sent from QuickDrop). */
+data class RawMessage(
+    val sender: String?,
+    val senderKey: String?,
+    val text: String?,
+    val timestamp: Long,
+    val fromSelf: Boolean = false,
+)
 
 sealed class RuleDecision {
-    data class Capture(val ruleId: String) : RuleDecision()
+    /** [ruleId] is the matching include rule, or null when capturing every chat. */
+    data class Capture(val ruleId: String?) : RuleDecision()
     object Skip : RuleDecision()
 }
+
+/** The parts of a Notification.Action needed to recognise WhatsApp's Reply action. */
+data class ActionInfo(
+    val title: String?,
+    val semanticAction: Int,
+    val hasFreeFormInput: Boolean,
+)
 
 object WhatsAppNotificationParser {
     val WHATSAPP_PACKAGES = setOf("com.whatsapp", "com.whatsapp.w4b")
@@ -59,7 +74,8 @@ object WhatsAppNotificationParser {
         val isGroup = n.isGroupConversation || n.conversationTitle != null || groupFromTitle(title) != null
 
         if (n.messages.isNotEmpty()) {
-            return n.messages.filter { !it.text.isNullOrBlank() }.map { m ->
+            // The owner's own messages (e.g. replies sent from QuickDrop) are not incoming previews.
+            return n.messages.filter { !it.text.isNullOrBlank() && !it.fromSelf }.map { m ->
                 ParsedMessage(
                     conversationLabel = conversation,
                     senderLabel = m.sender?.trim()?.takeIf { it.isNotEmpty() } ?: conversation,
@@ -82,14 +98,34 @@ object WhatsAppNotificationParser {
         return m.groupValues[1].trim() to m.groupValues[2].trim()
     }
 
-    /** Include rules capture, exclude rules and unknown conversations are skipped. */
-    fun decide(label: String, rules: List<SyncRule>): RuleDecision {
+    /**
+     * "all" mode: every chat is captured unless an enabled exclude rule matches it.
+     * "selected" mode: only chats with an enabled include rule are captured.
+     */
+    fun decide(label: String, rules: List<SyncRule>, captureMode: String = "selected"): RuleDecision {
         val rule = rules.firstOrNull { it.label.equals(label, ignoreCase = false) }
             ?: rules.firstOrNull { it.label.equals(label, ignoreCase = true) }
-            ?: return RuleDecision.Skip
-        if (!rule.enabled || rule.mode != "include") return RuleDecision.Skip
+        if (captureMode == "all") {
+            if (rule != null && rule.enabled && rule.mode == "exclude") return RuleDecision.Skip
+            return RuleDecision.Capture(rule?.takeIf { it.enabled && it.mode == "include" }?.id)
+        }
+        if (rule == null || !rule.enabled || rule.mode != "include") return RuleDecision.Skip
         return RuleDecision.Capture(rule.id)
     }
+
+    /**
+     * Index of the notification's Reply action: the one Android marks as a reply
+     * (Notification.Action.SEMANTIC_ACTION_REPLY) with a free-text input, or failing that one titled
+     * "Reply" with a free-text input. Null if the notification offers no way to reply.
+     */
+    fun pickReplyAction(actions: List<ActionInfo>): Int? {
+        val withInput = actions.withIndex().filter { it.value.hasFreeFormInput }
+        return (withInput.firstOrNull { it.value.semanticAction == SEMANTIC_ACTION_REPLY }
+            ?: withInput.firstOrNull { it.value.title?.contains("reply", ignoreCase = true) == true }
+            ?: withInput.singleOrNull())?.index
+    }
+
+    const val SEMANTIC_ACTION_REPLY = 1
 
     /** Stable de-duplication key: the same message re-posted in an updated notification maps to the same key. */
     fun dedupeKey(m: ParsedMessage): String {

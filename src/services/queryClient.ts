@@ -20,6 +20,8 @@ export const qk = {
   prefs: ['user-preferences'] as const,
   waRules: ['wa-rules'] as const,
   waEvents: ['wa-events'] as const,
+  waConversations: ['wa-conversations'] as const,
+  waReplies: ['wa-replies'] as const,
   templates: ['templates'] as const,
   pairing: (id: string) => ['pairing', id] as const,
 };

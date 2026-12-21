@@ -1,7 +1,7 @@
 import type { RealtimeChannel, RealtimePostgresChangesPayload } from '@supabase/supabase-js';
 import { create } from 'zustand';
 import { supabase } from '@/lib/supabase';
-import type { Device, Transfer, WhatsAppEvent, WhatsAppSyncRule } from '@/types/database';
+import type { Device, Transfer, WhatsAppConversation, WhatsAppEvent, WhatsAppReplyRequest, WhatsAppSyncRule } from '@/types/database';
 import { processOutbox } from './outbox';
 import { qk, queryClient } from './queryClient';
 import { mergeTransfer, removeTransfers } from './transfers';
@@ -98,6 +98,12 @@ export function startSync(userId: string): () => void {
       const id = (p.old as Partial<WhatsAppEvent>).id;
       if (id) queryClient.setQueryData<WhatsAppEvent[]>(qk.waEvents, (l) => l?.filter((e) => e.id !== id));
     })
+    .on<WhatsAppConversation>('postgres_changes', { event: '*', schema: 'public', table: 'whatsapp_conversations', filter }, (p) =>
+      handle(p, qk.waConversations, (a, b) => (b.last_message_at ?? '').localeCompare(a.last_message_at ?? '')),
+    )
+    .on<WhatsAppReplyRequest>('postgres_changes', { event: '*', schema: 'public', table: 'whatsapp_reply_requests', filter }, (p) =>
+      handle(p, qk.waReplies, (a, b) => b.created_at.localeCompare(a.created_at)),
+    )
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'storage_usage_snapshots', filter }, () => {
       void queryClient.invalidateQueries({ queryKey: qk.usage });
       void queryClient.invalidateQueries({ queryKey: qk.snapshots });

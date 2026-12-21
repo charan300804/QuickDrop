@@ -58,3 +58,23 @@ verify_jwt = true
 
 [functions.device-revoke]
 verify_jwt = true
+
+# Called by the Android notification listener with a device token (no Supabase session), so the
+# gateway JWT check is off; each function authenticates the device token itself.
+[functions.wa-ingest]
+verify_jwt = false
+
+[functions.wa-reply-claim]
+verify_jwt = false
+
+[functions.wa-reply-status]
+verify_jwt = false
+
+[functions.device-push-token]
+verify_jwt = false
+
+[functions.device-sync-token]
+verify_jwt = true
+
+[functions.wa-reply-send]
+verify_jwt = true

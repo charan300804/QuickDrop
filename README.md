@@ -2,7 +2,7 @@
 
 **Your personal information bridge across devices.**
 
-QuickDrop moves text, links, code snippets and files between your phone and your computers. It also lets you keep chosen WhatsApp notification previews and hand replies back to WhatsApp. One React codebase runs as:
+QuickDrop moves text, links, code snippets and files between your phone and your computers. It also shows your WhatsApp messages as they notify your Android phone, and lets you reply to them from any of your devices. One React codebase runs as:
 
 | Target | Shell | Output |
 | --- | --- | --- |
@@ -87,6 +87,20 @@ The Android and desktop apps are not separate copies of the frontend. Code that 
 
 If the app starts without these variables, it shows a **Setup required** screen instead of failing silently.
 
+### WhatsApp replies from other devices (Firebase, free)
+
+Replying to WhatsApp from your laptop needs a way to wake the phone. QuickDrop uses a Firebase Cloud Messaging data message that carries only the reply's id. Without Firebase, replies typed on another device wait until QuickDrop or its notification listener next starts on the phone; replies typed on the phone itself always work.
+
+1. At <https://console.firebase.google.com> create a project (Analytics not needed) and add an **Android app** with package name `com.quickdrop.app`.
+2. Download `google-services.json` and put it in `android/app/` (it is gitignored). For CI builds, add it base64-encoded as the repository secret `GOOGLE_SERVICES_JSON`.
+3. Project settings → **Service accounts** → *Generate new private key*. Store the downloaded JSON as a Supabase function secret, then delete the file:
+
+   ```powershell
+   npx supabase secrets set --env-file firebase.env
+   ```
+
+   where `firebase.env` contains one line: `FIREBASE_SERVICE_ACCOUNT=<the whole JSON on one line>`. This key stays on Supabase; it is never in the app or in GitHub.
+
 ### Free-tier notes
 
 - **Storage:** the default quota is 1 GB and is configurable per user on the *Storage* overview page (Quota settings, stored in `storage_settings`). The 50 MB per-file limit is enforced by the bucket and by `upload-authorize`.
@@ -161,7 +175,7 @@ Installers are written to `src-tauri/target/release/bundle/`. Each OS can only b
 
 Repository **variables:** `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_PUBLIC_APP_URL`, `CLOUDFLARE_PAGES_PROJECT`, `SUPABASE_PROJECT_REF`.
 
-Repository **secrets:** `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, and optionally `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
+Repository **secrets:** `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, and optionally `GOOGLE_SERVICES_JSON` (base64 of `android/app/google-services.json`, for reply push), `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
 
 To cut a release, push a version tag (for example `git tag v0.1.0`, then `git push --tags`). Download the installers from the draft release.
 
@@ -172,7 +186,7 @@ To cut a release, push a version tag (for example `git tag v0.1.0`, then `git pu
 | Suite | Command | Needs |
 | --- | --- | --- |
 | Unit + component (Vitest, RTL, fake-indexeddb) | `npm test` | nothing |
-| Kotlin unit tests (WhatsApp notification parser) | `cd android; .\gradlew.bat testDebugUnitTest` | JDK + SDK |
+| Kotlin unit tests (WhatsApp notification parser, capture modes, Reply action) | `cd android; .\gradlew.bat testDebugUnitTest` | JDK + SDK |
 | E2E / PWA (Playwright, desktop Chrome + Pixel 7) | `npx playwright install chromium`, then `npm run test:e2e` | build env vars; live tests also need `QD_E2E_EMAIL`/`QD_E2E_PASSWORD` |
 | Security integration (live Supabase) | `npm run test:integration` | see below |
 
@@ -194,8 +208,13 @@ To cut a release, push a version tag (for example `git tag v0.1.0`, then `git pu
 - [ ] Upload several files (desktop drag-and-drop, Android picker/camera); retry after turning on airplane mode mid-upload.
 - [ ] Preview an image and a PDF; copy and download.
 - [ ] Share a PDF from WhatsApp and a URL from Chrome to **QuickDrop** via the Android share sheet.
-- [ ] Grant notification access → enable WhatsApp Sync → add a conversation rule → receive a message → the preview appears on the laptop.
-- [ ] Reply → WhatsApp opens with the text pre-filled; mark "I sent it".
+- [ ] Grant notification access → enable WhatsApp Sync → close QuickDrop → receive a WhatsApp message → the chat appears on the laptop within seconds.
+- [ ] Reply to that chat from the laptop → the phone sends it through WhatsApp → the laptop shows "Sent to WhatsApp on your phone".
+- [ ] Reply from the phone's QuickDrop → sent the same way.
+- [ ] Phone offline → the reply waits ("Waiting for your phone") and goes out when the phone reconnects.
+- [ ] A chat with no notification since the phone restarted → clear "not sent" message and an *Open in WhatsApp* fallback.
+- [ ] Unlink the phone → capture and replies stop; pending replies show "the phone was unlinked".
+- [ ] **New message** → WhatsApp opens with the text pre-filled; you press Send there.
 - [ ] Pair the phone by scanning the laptop's QR code; revoke it from the laptop → the phone is signed out.
 - [ ] Lower the quota on the Storage page to see the 80 % / 95 % banners and upload blocking; run duplicate cleanup and check that usage drops on both devices.
 
@@ -214,9 +233,10 @@ To cut a release, push a version tag (for example `git tag v0.1.0`, then `git pu
 ## Limitations and honest caveats
 
 - **WhatsApp capture is notification-based (Android only).** QuickDrop sees only what WhatsApp shows in its notifications: the conversation title, sender and text preview. It does **not** read WhatsApp's database, chat history or attachments. If the phone hides notification content (lock-screen privacy, a muted chat, grouped summaries), that content is not captured. Phone numbers are usually **not** included in notifications, so you map a conversation to a number yourself if you want one-tap replies.
-- **WhatsApp sending is a hand-off.** QuickDrop opens WhatsApp with Click-to-Chat (`wa.me`) and fills in the text, or uses the Android share sheet for files. **You** press Send. QuickDrop never claims a message was delivered; the best it can show is "You confirmed sending". On desktop it opens WhatsApp Web/Desktop.
+- **WhatsApp replies use WhatsApp's own notification Reply action**, the mechanism smartwatches and Android Auto use. When you press Send in QuickDrop (on any device), your phone fills in that Reply and WhatsApp sends the message from your account. Limits: the phone must be on and online; it only works for chats that have notified the phone since the notification listener last started (for example after a reboot); text only; it cannot start new chats. QuickDrop shows "Sent to WhatsApp on your phone", never "delivered" or "read". A reply that was handed over but not confirmed is marked "couldn't confirm" and is **never resent automatically**, so a message is never sent twice.
+- **New messages and attachments are a hand-off.** QuickDrop opens WhatsApp with Click-to-Chat (`wa.me`) and fills in the text, or uses the Android share sheet for files. **You** press Send. On desktop it opens WhatsApp Web/Desktop.
 - **Clipboard:** QuickDrop never watches the clipboard in the background. It captures only when you press Save or Paste, or share to QuickDrop.
-- **Background work:** WhatsApp events are queued natively and uploaded by WorkManager, even if the app is closed (it uses the last session token the app handed over). File uploads in the outbox resume when QuickDrop is opened again. They do not run while the app is fully closed.
+- **Background work:** WhatsApp previews are queued natively and uploaded by WorkManager even while QuickDrop is closed, using a per-device sync token (only its SHA-256 hash is stored; unlinking the phone deletes it). File uploads in the outbox resume when QuickDrop is opened again. They do not run while the app is fully closed.
 - **PWA versus native:** browsers can't receive Android share intents (beyond the Web Share Target GET for text and links), can't read notifications and can't run background sync. Those features need the APK.
 - **iOS:** the frontend is reusable, but WhatsApp notification capture is impossible on iOS.
 - **No delete without you.** Nothing is deleted just because it is old. Expiry and retention settings are opt-in and shown clearly. WhatsApp preview retention purges only notification previews, never files.

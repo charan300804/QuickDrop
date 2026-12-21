@@ -10,7 +10,7 @@ import { onOutboxEvent, processOutbox, recoverInterruptedJobs } from '@/services
 import { qk, queryClient } from '@/services/queryClient';
 import { useSessionStore } from '@/services/session';
 import { catchUp, startSync, stopSync } from '@/services/sync';
-import { drainNativeEvents, purgeExpiredEvents } from '@/services/whatsapp';
+import { drainNativeEvents, ensureDeviceSyncToken, purgeExpiredEvents } from '@/services/whatsapp';
 import type { Device } from '@/types/database';
 import { startShareReceiver } from '@/features/universal-capture/shareReceiver';
 import { useReminders } from '@/hooks/useReminders';
@@ -74,6 +74,13 @@ export function Bootstrap() {
       stop();
     };
   }, [userId]);
+
+  // Android: give this phone its device sync token once it is registered, so WhatsApp previews
+  // upload and replies are sent while QuickDrop is closed.
+  useEffect(() => {
+    if (!isAndroid || !device) return;
+    void ensureDeviceSyncToken().catch(() => undefined);
+  }, [device]);
 
   // Heartbeat + revocation watch
   useEffect(() => {

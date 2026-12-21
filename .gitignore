@@ -24,3 +24,6 @@ src-tauri/gen/schemas/
 supabase/.temp/
 supabase/.branches/
 .claude/
+
+# Firebase config for push wake-ups (CI writes it from the GOOGLE_SERVICES_JSON secret)
+android/app/google-services.json

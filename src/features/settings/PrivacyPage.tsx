@@ -34,9 +34,11 @@ export function PrivacyPage() {
         <CardContent className="space-y-4 text-sm">
           <ul className="list-disc space-y-1.5 pl-5 text-muted-foreground">
             <li>Uses Android's <strong>notification access</strong> permission. Android lets the listener see notifications from all apps; QuickDrop's code discards everything that is not from the official WhatsApp app (com.whatsapp / com.whatsapp.w4b).</li>
-            <li>Only conversations you <strong>include</strong> are captured; excluded or unknown conversations are ignored. Conversation names seen on the phone are kept only on that phone so you can choose them.</li>
+            <li>By default <strong>every chat</strong> that notifies your phone is captured, except chats you <strong>exclude</strong>. You can switch to capturing only chosen chats. Pausing stops all capture at once.</li>
             <li>Stored: conversation name, sender name, the preview text WhatsApp put in the notification, times, source app, device and a de-duplication key. No phone numbers, media, or chat history.</li>
-            <li>If WhatsApp hides previews (e.g. "New message"), only that text is available. QuickDrop does not read WhatsApp's database, does not automate WhatsApp Web and never sends messages for you.</li>
+            <li>If WhatsApp hides previews (e.g. "New message"), only that text is available. QuickDrop does not read WhatsApp's database and does not automate WhatsApp Web.</li>
+            <li><strong>Replies:</strong> when you send a reply in QuickDrop, your phone passes it to the <strong>Reply</strong> button on WhatsApp's own notification, the way smartwatches do, and WhatsApp sends it from your account. A reply is only ever sent when you press Send in QuickDrop. It works only for chats that notified the phone since it last restarted, and only for text. QuickDrop shows "Sent to WhatsApp on your phone", never "delivered" or "read".</li>
+            <li>A reply typed on another device reaches the phone through a Firebase push message that carries only an id, never the text. The phone then fetches the text from your QuickDrop account.</li>
           </ul>
           <div className="flex items-center justify-between gap-3"><span>WhatsApp Sync enabled</span><Switch label="WhatsApp Sync enabled" checked={!!prefs?.whatsapp_sync_enabled} onCheckedChange={(v) => void set({ whatsapp_sync_enabled: v })} /></div>
           <div className="flex items-center justify-between gap-3"><span>Pause capture immediately</span><Switch label="Pause capture" checked={!!prefs?.whatsapp_sync_paused} onCheckedChange={(v) => void set({ whatsapp_sync_paused: v })} /></div>

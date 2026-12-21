@@ -86,6 +86,38 @@ export interface WhatsAppEvent {
   created_at: string;
 }
 
+export interface WhatsAppConversation {
+  id: string;
+  user_id: string;
+  conversation_label: string;
+  is_group: boolean;
+  last_message_at: string | null;
+  last_sender: string | null;
+  last_preview: string | null;
+  /** Set while a phone holds a WhatsApp notification Reply action for this chat. */
+  reply_ready_at: string | null;
+  reply_device_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type ReplyStatus = 'queued' | 'sending' | 'sent_to_whatsapp' | 'failed';
+
+export interface WhatsAppReplyRequest {
+  id: string;
+  user_id: string;
+  conversation_label: string;
+  message_text: string;
+  target_device_id: string | null;
+  source_device_id: string | null;
+  status: ReplyStatus;
+  error_code: string | null;
+  attempts: number;
+  created_at: string;
+  updated_at: string;
+  sent_at: string | null;
+}
+
 export interface StorageSettings {
   user_id: string;
   quota_bytes: number;
@@ -113,6 +145,8 @@ export interface UserPreferences {
   theme: 'system' | 'light' | 'dark';
   whatsapp_sync_enabled: boolean;
   whatsapp_sync_paused: boolean;
+  /** 'all': every chat except excluded ones; 'selected': only chats with an include rule. */
+  whatsapp_capture_mode: 'all' | 'selected';
   whatsapp_retention_days: number;
   whatsapp_default_country: string | null;
   desktop_notifications: boolean;

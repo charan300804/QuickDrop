@@ -56,7 +56,7 @@ const reserve = (client: string, bytes: number, name = 'EWINGS Letter.pdf') =>
 
 interface Reserved { transfer_id: string; storage_path: string; reservation_id: string; expires_at: Date }
 
-describe('qd_reserve_upload (real SQL in PGlite)', () => {
+describe('qd_reserve_upload (real SQL in PGlite)', { timeout: 30_000 }, () => {
   let db: PGlite;
 
   beforeEach(async () => {

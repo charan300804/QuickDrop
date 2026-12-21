@@ -14,10 +14,13 @@ import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
 import com.quickdrop.app.notifications.EventStore
+import com.quickdrop.app.notifications.ReplyRegistry
 import com.quickdrop.app.notifications.SyncConfigStore
 import com.quickdrop.app.notifications.WhatsAppNotificationListener
 import com.quickdrop.app.sharing.ShareIntentHandler
 import com.quickdrop.app.sharing.ShareStore
+import com.quickdrop.app.sync.QuickDropMessagingService
+import com.quickdrop.app.sync.ReplySender
 import com.quickdrop.app.sync.WhatsAppSyncWorker
 import org.json.JSONObject
 import java.io.File
@@ -95,12 +98,64 @@ class QuickDropNativePlugin : Plugin() {
         val exp = call.getLong("expiresAt")
         SyncConfigStore.saveToken(context, token, exp)
         if (token == null) {
+            // Signed out: forget everything, including the device sync token and reply actions.
             SyncConfigStore.clear(context)
             EventStore.clearPending(context)
+            ReplyRegistry.clear()
         } else if (EventStore.pending(context).length() > 0) {
             WhatsAppSyncWorker.enqueue(context)
         }
         call.resolve()
+    }
+
+    /** Stores the long-lived device sync token, then uploads anything waiting and registers for push. */
+    @PluginMethod
+    fun setDeviceSyncToken(call: PluginCall) {
+        val token = call.getString("token")
+        SyncConfigStore.saveDeviceToken(context, token)
+        if (token != null) {
+            WhatsAppSyncWorker.enqueue(context)
+            ReplySender.enqueueClaimAll(context)
+            QuickDropMessagingService.registerCurrentToken(context)
+        }
+        call.resolve()
+    }
+
+    @PluginMethod
+    fun hasDeviceSyncToken(call: PluginCall) {
+        call.resolve(
+            JSObject()
+                .put("present", SyncConfigStore.deviceToken(context) != null)
+                .put("pushAvailable", QuickDropMessagingService.isAvailable(context)),
+        )
+    }
+
+    /** Uploads captured previews now (they also upload on their own in the background). */
+    @PluginMethod
+    fun flushWhatsAppQueue(call: PluginCall) {
+        if (EventStore.pending(context).length() > 0) WhatsAppSyncWorker.enqueue(context)
+        ReplySender.enqueueClaimAll(context)
+        call.resolve()
+    }
+
+    /** Chats this phone can reply to right now (a WhatsApp notification with a Reply action was seen). */
+    @PluginMethod
+    fun getReplyableConversations(call: PluginCall) {
+        call.resolve(JSObject().put("labels", JSArray(ReplyRegistry.labels().toList())))
+    }
+
+    /** Sends a reply typed on this phone through WhatsApp's notification Reply action. */
+    @PluginMethod
+    fun sendWhatsAppReply(call: PluginCall) {
+        val label = call.getString("label") ?: return call.reject("label is required")
+        val text = call.getString("text")?.trim().orEmpty()
+        if (text.isEmpty() || text.length > 4000) return call.reject("text must be 1-4000 characters")
+        val config = SyncConfigStore.load(context)
+        if (config == null || !config.enabled || config.paused) {
+            return call.resolve(JSObject().put("ok", false).put("error", "SYNC_PAUSED"))
+        }
+        val result = ReplyRegistry.send(context, label, text)
+        call.resolve(JSObject().put("ok", result == ReplyRegistry.Result.OK).put("error", if (result == ReplyRegistry.Result.OK) null else result.name))
     }
 
     @PluginMethod

@@ -34,7 +34,7 @@ export function DashboardPage() {
         description={thisDevice ? `You're on ${thisDevice.device_name}` : 'Your personal information bridge across devices.'}
         actions={<Button onClick={() => navigate('/send')}><Plus /> Send content</Button>}
       />
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">
           <Card>
             <CardHeader><CardTitle>Quick upload</CardTitle></CardHeader>

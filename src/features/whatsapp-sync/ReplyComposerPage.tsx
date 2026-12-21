@@ -99,7 +99,7 @@ export function ReplyComposerPage() {
           <Field label="Message" htmlFor="wa-msg">
             <Textarea id="wa-msg" rows={6} value={message} onChange={(e) => { setMessage(e.target.value); setStatus(e.target.value.trim() ? 'ready' : 'draft'); }} />
           </Field>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {templates.length > 0 && (
               <Field label="Template" htmlFor="wa-tpl">
                 <Select id="wa-tpl" value="" onChange={(e) => { const t = templates.find((x) => x.id === e.target.value); if (t) { setMessage((m) => (m ? `${m}\n${t.body}` : t.body)); setStatus('ready'); } }}>

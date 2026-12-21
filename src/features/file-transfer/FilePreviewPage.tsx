@@ -99,7 +99,7 @@ export function FilePreviewPage() {
             <Input value={tagInput} onChange={(e) => setTagInput(e.target.value)} placeholder="Add tag" className="h-9 max-w-48" aria-label="Add tag" />
             <Button type="submit" size="sm" variant="secondary">Add</Button>
           </form>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="text-sm">Folder
               <Input defaultValue={t.folder ?? ''} className="mt-1 h-9" onBlur={(e) => e.target.value !== (t.folder ?? '') && void save({ folder: e.target.value.trim() || null })} />
             </label>

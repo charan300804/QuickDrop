@@ -70,7 +70,7 @@ export function DevicesPage() {
       {isLoading ? <Skeleton className="h-48" /> : error ? <ErrorState error={error} onRetry={() => void refetch()} /> : active.length === 0 ? (
         <EmptyState icon={<Smartphone />} title="No devices" />
       ) : (
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {active.map((d) => {
             const online = Date.now() - new Date(d.last_active_at).getTime() < 10 * 60_000;
             return (

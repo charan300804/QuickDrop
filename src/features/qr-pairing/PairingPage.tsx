@@ -58,7 +58,7 @@ export function PairingPage() {
   return (
     <div className="space-y-5">
       <PageHeader title="Link a device" description="Scan this code with QuickDrop on your phone to link it to your account." />
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <Card>
           <CardContent className="flex flex-col items-center gap-4 pt-6">
             {error ? <ErrorState error={new Error(error)} onRetry={() => void generate()} /> : session?.consumed_at ? (

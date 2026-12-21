@@ -159,7 +159,7 @@ export function StorageOverviewPage() {
           <CardDescription>Defaults match the Supabase Free plan (1 GB, 50 MB per file). Raise the quota only if your plan allows it — the bucket limit on the server still applies.</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={saveSettings} className="grid gap-4 sm:grid-cols-3" noValidate>
+          <form onSubmit={saveSettings} className="grid grid-cols-1 gap-4 sm:grid-cols-3" noValidate>
             <Field label="Quota (GB)" htmlFor="quota" error={formState.errors.quotaGb?.message}><Input id="quota" type="number" step="0.01" {...register('quotaGb')} /></Field>
             <Field label="Max file size (MB)" htmlFor="maxfile" error={formState.errors.maxFileMb?.message}><Input id="maxfile" type="number" {...register('maxFileMb')} /></Field>
             <Field label="Default expiry (days)" htmlFor="expiry" hint="Optional. Marks new files for review; never auto-deletes." error={formState.errors.expiryDays?.message}><Input id="expiry" type="number" placeholder="none" {...register('expiryDays')} /></Field>

@@ -194,7 +194,7 @@ export function WhatsAppSyncPage() {
         {conversations.length === 0 ? (
           <EmptyState icon={<MessageCircle />} title="No previews yet" description="When an included conversation sends a notification on your phone, its preview appears here on all devices." />
         ) : (
-          <div className="grid gap-2">
+          <div className="grid grid-cols-1 gap-2">
             {conversations.map((c) => (
               <Link key={c.label} to={`/whatsapp/conversation/${encodeURIComponent(c.label)}`} className="flex items-center gap-3 rounded-2xl border bg-card p-3 hover:bg-muted/50">
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-success/15 font-semibold text-success">{c.label.slice(0, 1).toUpperCase()}</span>

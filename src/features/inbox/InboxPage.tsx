@@ -92,7 +92,7 @@ export function InboxPage() {
           action={!q && <Button onClick={() => navigate('/send')}><Plus /> Send something</Button>}
         />
       ) : (
-        <div className="grid gap-3">
+        <div className="grid grid-cols-1 gap-3">
           {items.map((t) => (
             <TransferCard
               key={t.id}

@@ -52,7 +52,7 @@ export function SendPage() {
   return (
     <div className="space-y-5">
       <PageHeader title="Send content" description="Text, links, code and files appear on all your devices in real time." />
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Message</CardTitle>

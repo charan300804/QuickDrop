@@ -91,7 +91,7 @@ export function ClipboardPage() {
       {isLoading ? <Skeleton className="h-40" /> : error ? <ErrorState error={error} onRetry={() => void refetch()} /> : items.length === 0 ? (
         <EmptyState icon={<ClipboardList />} title="No snippets yet" description="Save your clipboard or share text to QuickDrop to keep it here." />
       ) : (
-        <div className="grid gap-3 md:grid-cols-2">{items.map((t) => <TransferCard key={t.id} t={t} onDelete={(x) => setPendingDelete([x])} />)}</div>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">{items.map((t) => <TransferCard key={t.id} t={t} onDelete={(x) => setPendingDelete([x])} />)}</div>
       )}
       <CleanupDialog open={!!pendingDelete} items={pendingDelete ?? []} onClose={() => setPendingDelete(null)} onConfirm={() => deleteTransfers(pendingDelete ?? [])} />
     </div>

@@ -75,7 +75,7 @@ export function SettingsPage() {
 
       <Card>
         <CardHeader><CardTitle>WhatsApp</CardTitle></CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
+        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Default country calling code" htmlFor="cc" hint="Used when a number is typed without +, e.g. 91 or 44">
             <Input id="cc" defaultValue={prefs?.whatsapp_default_country ?? ''} inputMode="numeric" onBlur={(e) => { const v = e.target.value.replace(/\D/g, ''); void update({ whatsapp_default_country: v || null }); }} />
           </Field>
@@ -96,7 +96,7 @@ export function SettingsPage() {
               <Button size="icon-sm" variant="ghost" aria-label={`Delete template ${t.title}`} onClick={() => void deleteTemplate(t.id).then(() => queryClient.invalidateQueries({ queryKey: qk.templates }))}><Trash2 /></Button>
             </div>
           ))}
-          <form className="grid gap-2" onSubmit={(e) => { e.preventDefault(); void addTemplate(tplTitle.trim(), tplBody.trim()).then(() => { setTplTitle(''); setTplBody(''); return queryClient.invalidateQueries({ queryKey: qk.templates }); }).catch((err) => toast.error('Could not add', errorMessage(err))); }}>
+          <form className="grid grid-cols-1 gap-2" onSubmit={(e) => { e.preventDefault(); void addTemplate(tplTitle.trim(), tplBody.trim()).then(() => { setTplTitle(''); setTplBody(''); return queryClient.invalidateQueries({ queryKey: qk.templates }); }).catch((err) => toast.error('Could not add', errorMessage(err))); }}>
             <Input value={tplTitle} onChange={(e) => setTplTitle(e.target.value)} placeholder="Template name" maxLength={80} aria-label="Template name" />
             <Textarea value={tplBody} onChange={(e) => setTplBody(e.target.value)} placeholder="Template text" rows={2} aria-label="Template text" />
             <Button type="submit" variant="secondary" disabled={!tplTitle.trim() || !tplBody.trim()}>Add template</Button>

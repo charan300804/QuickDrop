@@ -152,7 +152,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
 
 export function Tabs<T extends string>({ value, onChange, items, className }: { value: T; onChange: (v: T) => void; items: Array<{ value: NoInfer<T>; label: string }>; className?: string }) {
   return (
-    <div role="tablist" className={cn('inline-flex rounded-xl bg-muted p-1', className)}>
+    <div role="tablist" className={cn('inline-flex max-w-full overflow-x-auto rounded-xl bg-muted p-1 [scrollbar-width:none]', className)}>
       {items.map((it) => (
         <button
           key={it.value}
@@ -160,7 +160,7 @@ export function Tabs<T extends string>({ value, onChange, items, className }: { 
           type="button"
           aria-selected={value === it.value}
           onClick={() => onChange(it.value)}
-          className={cn('rounded-lg px-3 py-1.5 text-sm font-medium transition-colors', value === it.value ? 'bg-card shadow-sm' : 'text-muted-foreground hover:text-foreground')}
+          className={cn('shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors', value === it.value ? 'bg-card shadow-sm' : 'text-muted-foreground hover:text-foreground')}
         >
           {it.label}
         </button>

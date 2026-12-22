@@ -29,9 +29,20 @@ create function storage.foldername(name text) returns text[] language sql
 create publication supabase_realtime;
 `;
 
-export async function migratedDb(): Promise<PGlite> {
+// What Supabase grants on a new project, so row-level security is what decides access (as it does live).
+const SUPABASE_GRANTS = `
+grant usage on schema public, storage, auth to anon, authenticated, service_role;
+alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+grant all on storage.objects to anon, authenticated, service_role;
+grant execute on function auth.uid(), auth.role(), auth.jwt(), storage.foldername(text) to anon, authenticated;
+`;
+
+export async function migratedDb(opts: { supabaseGrants?: boolean } = {}): Promise<PGlite> {
   const db = new PGlite({ extensions: { pgcrypto } });
   await db.exec(SUPABASE_STUBS);
+  if (opts.supabaseGrants) await db.exec(SUPABASE_GRANTS);
   for (const f of readdirSync(MIG).filter((x) => x.endsWith('.sql')).sort()) {
     try {
       await db.exec(readFileSync(join(MIG, f), 'utf8'));

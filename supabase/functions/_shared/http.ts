@@ -104,6 +104,7 @@ export function mapDbError(message: string | undefined): HttpError {
     ['QD_INVALID_HASH', 400, 'Invalid SHA-256 checksum.'],
     ['QD_ALREADY_COMPLETED', 409, 'This upload has already completed.'],
     ['QD_OBJECT_MISSING', 409, 'The uploaded object was not found in storage.'],
+    ['QD_SIZE_MISMATCH', 413, 'The uploaded file is bigger than the size that was reserved for it.'],
     ['QD_NOT_FOUND', 404, 'Not found.'],
     ['QD_BAD_EVENTS', 400, 'events must be an array.'],
     ['QD_TOO_MANY_EVENTS', 413, 'Send at most 200 events per request.'],

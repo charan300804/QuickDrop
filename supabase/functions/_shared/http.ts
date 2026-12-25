@@ -97,6 +97,7 @@ export async function readJson<T>(req: Request): Promise<T> {
 export function mapDbError(message: string | undefined): HttpError {
   const m = message ?? '';
   const table: Array<[string, number, string]> = [
+    ['QD_TOO_MANY_UPLOADS', 429, 'Too many uploads in progress. Wait for the current ones to finish.'],
     ['QD_QUOTA_EXCEEDED', 413, 'Storage quota would be exceeded. Free up space in Storage Manager.'],
     ['QD_FILE_TOO_LARGE', 413, 'File exceeds the maximum allowed size.'],
     ['QD_MIME_NOT_ALLOWED', 415, 'This file type is not allowed.'],

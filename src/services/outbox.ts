@@ -237,7 +237,7 @@ interface AuthorizeResponse {
 }
 
 function isRetryable(err: unknown): boolean {
-  if (err instanceof ApiError) return err.code === 'NETWORK' || (err.status ?? 500) >= 500;
+  if (err instanceof ApiError) return err.code === 'NETWORK' || err.status === 429 || (err.status ?? 500) >= 500;
   if (err instanceof UploadHttpError) return err.status === 0 || err.status >= 500 || err.status === 408 || err.status === 429;
   return true;
 }

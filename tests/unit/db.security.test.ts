@@ -263,4 +263,14 @@ describe('database access control (real migrations, Supabase grants)', { timeout
     expect(rows[0]!.status).toBe('completed');
     expect(Number(rows[0]!.file_size_bytes)).toBe(2048);
   });
+
+  it('a user cannot open more than 4 upload reservations at once, and a retry does not count twice', async () => {
+    await db.query(`update public.upload_reservations set status = 'released' where user_id = $1 and status = 'reserved'`, [USER_B]);
+    const reserve = (client: string) =>
+      db.query(`select * from public.qd_reserve_upload($1, $2, null, 'f.pdf', 1, 'application/pdf', null, 'upload')`, [USER_B, client]);
+    const clients = Array.from({ length: 5 }, (_, i) => `00000000-0000-4000-8000-00000000c00${i}`);
+    for (const c of clients.slice(0, 4)) await reserve(c);
+    await expect(reserve(clients[4]!)).rejects.toThrow(/QD_TOO_MANY_UPLOADS/);
+    await expect(reserve(clients[0]!)).resolves.toBeTruthy();
+  });
 });
